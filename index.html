@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta
+      name="description"
+      content="Trang đăng nhập và đăng ký cho hệ thống quản lý học sinh chuyên nghiệp với Firebase, giao diện responsive và bảo mật."
+    />
+    <meta name="theme-color" content="#667eea" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>Đăng nhập · Quản lý học sinh</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .auth-container {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 32px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        transition: transform 0.2s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+      }
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid #eef2f6;
+        background: #ffffff;
+      }
+      .tab-btn {
+        flex: 1;
+        background: none;
+        border: none;
+        padding: 1rem 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: #6c757d;
+        font-family: "Inter", sans-serif;
+        transition: all 0.2s;
+      }
+      .tab-btn.active {
+        color: #5a67d8;
+        border-bottom: 3px solid #5a67d8;
+        background: #fafbff;
+      }
+      .form-panel {
+        padding: 2rem 1.8rem 1.8rem;
+        display: none;
+      }
+      .form-panel.active {
+        display: block;
+      }
+      h2 {
+        font-size: 1.7rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        text-align: center;
+        background: linear-gradient(120deg, #2c3e50, #1e2a3e);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .subtitle {
+        text-align: center;
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-bottom: 1.8rem;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 0.8rem;
+      }
+      .input-group {
+        margin-bottom: 1.2rem;
+        position: relative;
+      }
+      .input-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #2d3748;
+        margin-bottom: 6px;
+        margin-left: 4px;
+      }
+      .input-group input {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 20px;
+        transition: all 0.2s;
+        background: #fefefe;
+        font-family: "Inter", sans-serif;
+        outline: none;
+      }
+      .input-group input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+      }
+      .password-wrapper {
+        position: relative;
+      }
+      .toggle-password {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #a0aec0;
+        font-size: 1.1rem;
+      }
+      .toggle-password:hover {
+        color: #4a5568;
+      }
+      .error-message {
+        color: #e53e3e;
+        font-size: 0.7rem;
+        margin-top: 5px;
+        margin-left: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .global-message {
+        margin-bottom: 1.2rem;
+        padding: 10px 14px;
+        border-radius: 16px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .global-message.success {
+        background: #e6fffa;
+        border-left: 4px solid #38a169;
+        color: #276749;
+      }
+      .global-message.error {
+        background: #fff5f5;
+        border-left: 4px solid #e53e3e;
+        color: #c53030;
+      }
+      .global-message.info {
+        background: #ebf8ff;
+        border-left: 4px solid #3182ce;
+        color: #2c5282;
+      }
+      .btn-primary {
+        width: 100%;
+        background: linear-gradient(95deg, #5a67d8, #7f9cf5);
+        border: none;
+        padding: 12px;
+        border-radius: 40px;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: "Inter", sans-serif;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(95deg, #4c51bf, #6b46c1);
+        transform: scale(0.98);
+        box-shadow: 0 8px 20px rgba(90, 103, 216, 0.3);
+      }
+      .btn-primary:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+      .btn-link {
+        background: none;
+        border: none;
+        color: #5a67d8;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+        margin: 0;
+      }
+      .btn-link:hover {
+        text-decoration: underline;
+      }
+      .forgot-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
+      }
+      .forgot-panel {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 1rem 1rem 0.8rem;
+        margin-top: 1rem;
+      }
+      .forgot-panel .btn-primary {
+        margin-top: 0.5rem;
+      }
+      .forgot-panel .btn-link {
+        display: inline-block;
+        margin-top: 0.5rem;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 1.6rem 0 1.2rem;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .divider span {
+        padding: 0 12px;
+        color: #718096;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      .social-buttons {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 1rem;
+      }
+      .social-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: white;
+        border: 1.5px solid #e2e8f0;
+        padding: 10px;
+        border-radius: 40px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: "Inter", sans-serif;
+        background-color: #fafbfc;
+      }
+      .social-btn i {
+        font-size: 1.2rem;
+      }
+      .social-btn.google-btn {
+        color: #db4437;
+      }
+      .social-btn.facebook-btn {
+        color: #1877f2;
+      }
+      .social-btn:hover:not(:disabled) {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+        transform: translateY(-2px);
+      }
+      .social-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.6s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 768px) {
+        .auth-container {
+          max-width: 450px;
+        }
+        .card {
+          border-radius: 24px;
+        }
+        .tabs .tab-btn {
+          padding: 0.8rem 0;
+          font-size: 1rem;
+        }
+        .form-panel {
+          padding: 1.8rem 1.5rem 1.5rem;
+        }
+        h2 {
+          font-size: 1.5rem;
+        }
+        .subtitle {
+          font-size: 0.8rem;
+        }
+        .input-group input {
+          padding: 11px 14px;
+          font-size: 0.95rem;
+        }
+        .btn-primary {
+          padding: 11px;
+          font-size: 0.95rem;
+        }
+        .social-buttons {
+          gap: 10px;
+        }
+        .social-btn {
+          padding: 9px;
+          font-size: 0.9rem;
+        }
+        .social-btn i {
+          font-size: 1.1rem;
+        }
+      }
+      @media (max-width: 480px) {
+        body {
+          padding: 10px;
+        }
+        .auth-container {
+          max-width: 100%;
+        }
+        .card {
+          border-radius: 20px;
+          box-shadow: 0 15px 35px -8px rgba(0, 0, 0, 0.25);
+        }
+        .tabs .tab-btn {
+          padding: 0.7rem 0;
+          font-size: 0.95rem;
+          font-weight: 500;
+        }
+        .form-panel {
+          padding: 1.5rem 1.2rem 1.2rem;
+        }
+        h2 {
+          font-size: 1.4rem;
+          margin-bottom: 0.4rem;
+        }
+        .subtitle {
+          font-size: 0.75rem;
+          margin-bottom: 1.5rem;
+          padding-bottom: 0.6rem;
+        }
+        .input-group {
+          margin-bottom: 1rem;
+        }
+        .input-group label {
+          font-size: 0.8rem;
+          margin-bottom: 4px;
+        }
+        .input-group input {
+          padding: 10px 12px;
+          font-size: 0.9rem;
+          border-radius: 16px;
+        }
+        .toggle-password {
+          right: 12px;
+          font-size: 1rem;
+        }
+        .error-message {
+          font-size: 0.65rem;
+          margin-left: 8px;
+        }
+        .btn-primary {
+          padding: 10px;
+          font-size: 0.9rem;
+          border-radius: 32px;
+          margin-top: 0.3rem;
+        }
+        .divider {
+          margin: 1.3rem 0 1rem;
+        }
+        .divider span {
+          font-size: 0.7rem;
+        }
+        .social-buttons {
+          flex-direction: column;
+          gap: 8px;
+          margin-bottom: 0.8rem;
+        }
+        .social-btn {
+          padding: 8px;
+          font-size: 0.85rem;
+          border-radius: 32px;
+        }
+        .social-btn i {
+          font-size: 1rem;
+        }
+        .global-message {
+          padding: 8px 10px;
+          font-size: 0.75rem;
+          border-radius: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-container" id="authContainer">
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="login">Đăng nhập</button>
+          <button class="tab-btn" data-tab="register">Đăng ký</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginPanel" class="form-panel active">
+          <h2>Chào mừng trở lại</h2>
+          <div class="subtitle">Đăng nhập để quản lý học sinh</div>
+          <div
+            id="loginMessage"
+            class="global-message"
+            role="status"
+            aria-live="polite"
+            style="display: none"
+          ></div>
+          <form id="loginForm">
+            <div class="input-group">
+              <label><i class="fas fa-envelope"></i> Email</label>
+              <input
+                type="email"
+                id="loginEmail"
+                placeholder="example@domain.com"
+                autocomplete="email"
+              />
+              <div class="error-message" id="loginEmailError"></div>
+            </div>
+            <div class="input-group">
+              <label><i class="fas fa-lock"></i> Mật khẩu</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="loginPassword"
+                  placeholder="Mật khẩu của bạn"
+                  autocomplete="current-password"
+                />
+                <button type="button" class="toggle-password" data-target="loginPassword">
+                  <i class="far fa-eye-slash"></i>
+                </button>
+              </div>
+              <div class="error-message" id="loginPasswordError"></div>
+            </div>
+            <button type="submit" class="btn-primary" id="loginBtn">
+              <i class="fas fa-sign-in-alt"></i> Đăng nhập
+            </button>
+          </form>
+          <div class="forgot-actions">
+            <button type="button" class="btn-link" id="forgotPasswordBtn">Quên mật khẩu?</button>
+          </div>
+          <div id="resetPasswordPanel" class="forgot-panel" style="display: none">
+            <div class="input-group">
+              <label><i class="fas fa-envelope"></i> Email khôi phục</label>
+              <input
+                type="email"
+                id="resetEmailInput"
+                placeholder="Nhập email của bạn"
+                autocomplete="email"
+              />
+              <div class="error-message" id="resetEmailError"></div>
+            </div>
+            <button type="button" class="btn-primary" id="resetBtn">
+              <i class="fas fa-key"></i> Gửi yêu cầu
+            </button>
+            <button type="button" class="btn-link" id="cancelResetBtn">Hủy</button>
+            <div
+              id="resetMessage"
+              class="global-message"
+              role="status"
+              aria-live="polite"
+              style="display: none"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerPanel" class="form-panel">
+          <h2>Tạo tài khoản mới</h2>
+          <div class="subtitle">Đăng ký để bắt đầu quản lý học sinh</div>
+          <div
+            id="registerMessage"
+            class="global-message"
+            role="status"
+            aria-live="polite"
+            style="display: none"
+          ></div>
+          <form id="registerForm">
+            <div class="input-group">
+              <label><i class="fas fa-envelope"></i> Email</label>
+              <input
+                type="email"
+                id="regEmail"
+                placeholder="example@domain.com"
+                autocomplete="email"
+              />
+              <div class="error-message" id="regEmailError"></div>
+            </div>
+            <div class="input-group">
+              <label><i class="fas fa-lock"></i> Mật khẩu</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="regPassword"
+                  placeholder="Ít nhất 6 ký tự"
+                  autocomplete="new-password"
+                />
+                <button type="button" class="toggle-password" data-target="regPassword">
+                  <i class="far fa-eye-slash"></i>
+                </button>
+              </div>
+              <div class="error-message" id="regPasswordError"></div>
+            </div>
+            <div class="input-group">
+              <label><i class="fas fa-check-circle"></i> Xác nhận mật khẩu</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="regConfirmPassword"
+                  placeholder="Nhập lại mật khẩu"
+                  autocomplete="off"
+                />
+                <button type="button" class="toggle-password" data-target="regConfirmPassword">
+                  <i class="far fa-eye-slash"></i>
+                </button>
+              </div>
+              <div class="error-message" id="regConfirmError"></div>
+            </div>
+            <div class="input-group">
+              <label><i class="fas fa-map-marker-alt"></i> Địa chỉ (tùy chọn)</label>
+              <input
+                type="text"
+                id="regAddress"
+                placeholder="Số nhà, đường, thành phố"
+                autocomplete="address-level2"
+              />
+              <div class="error-message" id="regAddressError"></div>
+            </div>
+            <button type="submit" class="btn-primary" id="registerBtn">
+              <i class="fas fa-user-plus"></i> Đăng ký
+            </button>
+          </form>
+        </div>
+
+        <div style="padding: 0 1.8rem 1.5rem 1.8rem">
+          <div class="divider"><span>HOẶC</span></div>
+          <div class="social-buttons">
+            <button class="social-btn google-btn" id="googleSignInBtn">
+              <i class="fab fa-google"></i> Google
+            </button>
+            <button class="social-btn facebook-btn" id="facebookSignInBtn">
+              <i class="fab fa-facebook-f"></i> Facebook
+            </button>
+          </div>
+          <div
+            class="login-link"
+            style="text-align: center; font-size: 0.75rem; color: #718096; margin-top: 1rem"
+          >
+            🔒 Bảo mật với Firebase – Chuyển đến trang quản lý học sinh sau khi đăng nhập
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { auth, db, formatFirebaseError } from "./scripts/firebase-config.js";
+      import {
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        signInWithPopup,
+        sendPasswordResetEmail,
+        GoogleAuthProvider,
+        FacebookAuthProvider,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import {
+        doc,
+        setDoc,
+        getDoc,
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      // ============================================
+      // DOM Elements
+      // ============================================
+      const loginPanel = document.getElementById("loginPanel");
+      const registerPanel = document.getElementById("registerPanel");
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const loginBtn = document.getElementById("loginBtn");
+      const registerBtnElem = document.getElementById("registerBtn");
+      const googleBtn = document.getElementById("googleSignInBtn");
+      const facebookBtn = document.getElementById("facebookSignInBtn");
+      const loginMsgDiv = document.getElementById("loginMessage");
+      const registerMsgDiv = document.getElementById("registerMessage");
+      const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+      const resetPasswordPanel = document.getElementById("resetPasswordPanel");
+      const resetEmailInput = document.getElementById("resetEmailInput");
+      const resetBtn = document.getElementById("resetBtn");
+      const cancelResetBtn = document.getElementById("cancelResetBtn");
+      const resetMsgDiv = document.getElementById("resetMessage");
+
+      // ============================================
+      // Utility Functions
+      // ============================================
+      function showMessage(container, type, text) {
+        container.style.display = "flex";
+        container.className = `global-message ${type}`;
+        container.innerHTML = `<i class="fas ${type === "success" ? "fa-check-circle" : type === "error" ? "fa-exclamation-circle" : "fa-info-circle"}"></i> <span>${text}</span>`;
+        container.style.opacity = "1";
+
+        setTimeout(() => {
+          container.style.opacity = "0";
+          setTimeout(() => {
+            container.style.display = "none";
+            container.style.opacity = "1";
+          }, 300);
+        }, 4000);
+      }
+
+      function clearFormErrors(panel) {
+        const errorIds =
+          panel === "login"
+            ? ["loginEmailError", "loginPasswordError", "resetEmailError"]
+            : ["regEmailError", "regPasswordError", "regConfirmError", "regAddressError"];
+
+        errorIds.forEach((id) => (document.getElementById(id).textContent = ""));
+      }
+
+      async function handlePasswordReset(email) {
+        if (!email) {
+          showMessage(resetMsgDiv, "error", "Vui lòng nhập email để đặt lại mật khẩu.");
+          return;
+        }
+
+        try {
+          resetBtn.disabled = true;
+          resetBtn.innerHTML = '<span class="spinner"></span> Đang gửi...';
+          await sendPasswordResetEmail(auth, email);
+          showMessage(
+            resetMsgDiv,
+            "success",
+            `Yêu cầu đặt lại mật khẩu đã được gửi đến ${email}. Vui lòng kiểm tra hộp thư.`,
+          );
+          resetEmailInput.value = "";
+          setTimeout(() => {
+            resetPasswordPanel.style.display = "none";
+          }, 4000);
+        } catch (err) {
+          const errorMsg = formatFirebaseError(err);
+          showMessage(resetMsgDiv, "error", errorMsg);
+        } finally {
+          resetBtn.disabled = false;
+          resetBtn.innerHTML = '<i class="fas fa-key"></i> Gửi yêu cầu';
+        }
+      }
+
+      // ============================================
+      // Authentication Handlers
+      // ============================================
+      async function handleLogin(email, password) {
+        try {
+          loginBtn.disabled = true;
+          loginBtn.innerHTML = '<span class="spinner"></span> Đang đăng nhập...';
+          await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+          const errorMsg = formatFirebaseError(err);
+          showMessage(loginMsgDiv, "error", errorMsg);
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Đăng nhập';
+        }
+      }
+
+      async function handleRegister(email, password, address) {
+        try {
+          registerBtnElem.disabled = true;
+          registerBtnElem.innerHTML = '<span class="spinner"></span> Đang xử lý...';
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          const uid = userCredential.user.uid;
+          await setDoc(doc(db, "users", uid), {
+            email: email,
+            address: address || "",
+            displayName: "",
+            createdAt: new Date().toISOString(),
+          });
+          showMessage(registerMsgDiv, "success", `Đăng ký thành công! Chào mừng ${email} 🎉`);
+          registerForm.reset();
+          clearFormErrors("register");
+          setTimeout(() => {
+            document.querySelector('.tab-btn[data-tab="login"]').click();
+          }, 1500);
+        } catch (err) {
+          const errorMsg = formatFirebaseError(err);
+          showMessage(registerMsgDiv, "error", errorMsg);
+        } finally {
+          registerBtnElem.disabled = false;
+          registerBtnElem.innerHTML = '<i class="fas fa-user-plus"></i> Đăng ký';
+        }
+      }
+
+      async function handleSocialLogin(providerType) {
+        const provider =
+          providerType === "google" ? new GoogleAuthProvider() : new FacebookAuthProvider();
+
+        const activePanel = loginPanel.classList.contains("active") ? "login" : "register";
+        const msgContainer = activePanel === "login" ? loginMsgDiv : registerMsgDiv;
+        const btn = providerType === "google" ? googleBtn : facebookBtn;
+        const providerName = providerType === "google" ? "Google" : "Facebook";
+
+        try {
+          btn.disabled = true;
+          btn.style.opacity = "0.7";
+          const result = await signInWithPopup(auth, provider);
+          const user = result.user;
+
+          const profileRef = doc(db, "users", user.uid);
+          const profileSnap = await getDoc(profileRef);
+
+          if (!profileSnap.exists()) {
+            await setDoc(profileRef, {
+              email: user.email,
+              address: "",
+              displayName: user.displayName || "",
+              photoURL: user.photoURL || "",
+              createdAt: new Date().toISOString(),
+            });
+          }
+
+          showMessage(msgContainer, "success", `Đăng nhập thành công với ${providerName}!`);
+        } catch (err) {
+          let errorMsg = "Không thể đăng nhập.";
+          if (err.code === "auth/popup-closed-by-user") {
+            errorMsg = "Bạn đã đóng cửa sổ đăng nhập.";
+          } else if (err.code !== "auth/cancelled-popup-request") {
+            errorMsg = formatFirebaseError(err);
+          }
+
+          if (errorMsg) {
+            showMessage(msgContainer, "error", `${providerName}: ${errorMsg}`);
+          }
+        } finally {
+          btn.disabled = false;
+          btn.style.opacity = "1";
+        }
+      }
+
+      // ============================================
+      // Event Listeners - Authentication Check
+      // ============================================
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          window.location.href = "dashboard.html";
+        }
+      });
+
+      // ============================================
+      // Event Listeners - Tab Switching
+      // ============================================
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tabId = btn.dataset.tab;
+          if (tabId === "login") {
+            loginPanel.classList.add("active");
+            registerPanel.classList.remove("active");
+            loginMsgDiv.style.display = "none";
+            registerMsgDiv.style.display = "none";
+          } else {
+            registerPanel.classList.add("active");
+            loginPanel.classList.remove("active");
+            loginMsgDiv.style.display = "none";
+            registerMsgDiv.style.display = "none";
+          }
+          resetPasswordPanel.style.display = "none";
+          resetMsgDiv.style.display = "none";
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          clearFormErrors("login");
+          clearFormErrors("register");
+        });
+      });
+
+      // ============================================
+      // Event Listeners - Form Submission
+      // ============================================
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        if (!email || !password) {
+          showMessage(loginMsgDiv, "error", "Vui lòng nhập đầy đủ email và mật khẩu.");
+          return;
+        }
+
+        handleLogin(email, password);
+      });
+
+      registerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const confirm = document.getElementById("regConfirmPassword").value;
+        const address = document.getElementById("regAddress").value.trim();
+
+        if (!email || !password) {
+          showMessage(registerMsgDiv, "error", "Email và mật khẩu không được để trống.");
+          return;
+        }
+
+        if (password.length < 6) {
+          showMessage(registerMsgDiv, "error", "Mật khẩu phải có ít nhất 6 ký tự.");
+          return;
+        }
+
+        if (password !== confirm) {
+          showMessage(registerMsgDiv, "error", "Xác nhận mật khẩu không khớp.");
+          return;
+        }
+
+        handleRegister(email, password, address);
+      });
+
+      // ============================================
+      // Event Listeners - Social Buttons
+      // ============================================
+      googleBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        handleSocialLogin("google");
+      });
+
+      facebookBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        handleSocialLogin("facebook");
+      });
+
+      forgotPasswordBtn.addEventListener("click", () => {
+        document.querySelector('.tab-btn[data-tab="login"]').click();
+        resetPasswordPanel.style.display = "block";
+        loginMsgDiv.style.display = "none";
+        resetMsgDiv.style.display = "none";
+        resetEmailInput.focus();
+      });
+
+      cancelResetBtn.addEventListener("click", () => {
+        resetPasswordPanel.style.display = "none";
+        resetMsgDiv.style.display = "none";
+        resetEmailInput.value = "";
+        clearFormErrors("login");
+      });
+
+      resetBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const email = resetEmailInput.value.trim();
+        clearFormErrors("login");
+        await handlePasswordReset(email);
+      });
+
+      // ============================================
+      // Event Listeners - Password Toggle
+      // ============================================
+      document.querySelectorAll(".toggle-password").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const targetId = btn.getAttribute("data-target");
+          const input = document.getElementById(targetId);
+
+          if (input) {
+            const type = input.getAttribute("type") === "password" ? "text" : "password";
+            input.setAttribute("type", type);
+
+            const icon = btn.querySelector("i");
+            if (icon) {
+              icon.classList.toggle("fa-eye-slash");
+              icon.classList.toggle("fa-eye");
+            }
+          }
+        });
+      });
+
+      // ============================================
+      // Event Listeners - Form Focus
+      // ============================================
+      document
+        .querySelectorAll(
+          "#loginEmail, #loginPassword, #regEmail, #regPassword, #regConfirmPassword, #regAddress",
+        )
+        .forEach((input) => {
+          input.addEventListener("focus", () => {
+            if (input.closest("#loginPanel")) {
+              clearFormErrors("login");
+            } else {
+              clearFormErrors("register");
+            }
+          });
+        });
+    </script>
+    <script type="module">
+      import "./scripts/components/navbar.js";
+    </script>
+  </body>
+</html>

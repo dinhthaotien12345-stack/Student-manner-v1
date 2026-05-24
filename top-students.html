@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta
+      name="description"
+      content="Trang xếp hạng top học sinh xuất sắc, cho phép giáo viên xem danh sách và so sánh hiệu suất lớp học."
+    />
+    <meta name="theme-color" content="#667eea" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>Top Học Sinh Xuất Sắc | Hệ thống giáo dục</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .taskbar {
+        background: linear-gradient(90deg, #2d3748 0%, #1a202c 100%);
+        padding: 0.8rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        flex-wrap: wrap;
+      }
+      .taskbar-menu {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+      }
+      .taskbar-item {
+        color: #cbd5e0;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 8px 14px;
+        border-radius: 20px;
+        transition: all 0.2s;
+        cursor: pointer;
+        border: 1px solid transparent;
+        font-size: 0.9rem;
+      }
+      .taskbar-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+      .taskbar-item.active {
+        background: #5a67d8;
+        color: white;
+        border-color: #5a67d8;
+      }
+      .taskbar-divider {
+        width: 1px;
+        height: 24px;
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .taskbar-user-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        justify-content: space-between;
+      }
+      .taskbar-user-info {
+        color: #cbd5e0;
+        font-size: 0.85rem;
+        text-align: right;
+      }
+      .taskbar-user-info .username {
+        font-weight: 600;
+        color: white;
+      }
+      .taskbar-logout {
+        background: #e53e3e;
+        color: white;
+        border: none;
+        padding: 6px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+        font-family: "Inter", sans-serif;
+        font-size: 0.85rem;
+      }
+      .taskbar-logout:hover {
+        background: #c53030;
+      }
+      .main-content {
+        flex: 1;
+        padding: 24px 20px;
+        overflow-y: auto;
+      }
+      .manager-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 32px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s;
+      }
+      .glass-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 30px 55px -12px rgba(0, 0, 0, 0.35);
+      }
+      .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.2rem 2rem;
+        background: #ffffff;
+        border-bottom: 1px solid #edf2f7;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      .header-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .header-title i {
+        color: #f6ad55;
+      }
+      .manager-content {
+        padding: 2rem;
+      }
+      .top-students-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+      .student-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .student-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      }
+      .student-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #f6ad55, #ed8936);
+      }
+      .student-card.top1::before {
+        background: linear-gradient(90deg, #ffd700, #ffb347);
+      }
+      .student-card.top2::before {
+        background: linear-gradient(90deg, #c0c0c0, #a8a8a8);
+      }
+      .student-card.top3::before {
+        background: linear-gradient(90deg, #cd7f32, #a0522d);
+      }
+      .student-rank {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: white;
+      }
+      .student-rank.top1 {
+        background: linear-gradient(135deg, #ffd700, #ffb347);
+        box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+      }
+      .student-rank.top2 {
+        background: linear-gradient(135deg, #c0c0c0, #a8a8a8);
+        box-shadow: 0 4px 10px rgba(192, 192, 192, 0.3);
+      }
+      .student-rank.top3 {
+        background: linear-gradient(135deg, #cd7f32, #a0522d);
+        box-shadow: 0 4px 10px rgba(205, 127, 50, 0.3);
+      }
+      .student-rank.other {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+      }
+      .student-avatar {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+      }
+      .student-name {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+      }
+      .student-class {
+        font-size: 0.9rem;
+        color: #718096;
+        margin-bottom: 1rem;
+      }
+      .student-grade {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+      .grade-label {
+        font-size: 0.9rem;
+        color: #4a5568;
+        font-weight: 600;
+      }
+      .grade-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #38a169;
+      }
+      .student-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        font-size: 0.8rem;
+      }
+      .stat-item {
+        display: flex;
+        justify-content: space-between;
+      }
+      .stat-label {
+        color: #718096;
+      }
+      .stat-value {
+        font-weight: 600;
+        color: #2d3748;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #a0aec0;
+      }
+      .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+      }
+      .global-message {
+        margin-bottom: 1rem;
+        padding: 12px 18px;
+        border-radius: 28px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #e6fffa;
+        border-left: 5px solid #38a169;
+        color: #276749;
+      }
+      .global-message.error {
+        background: #fff5f5;
+        border-left-color: #e53e3e;
+        color: #c53030;
+      }
+      .global-message.info {
+        background: #ebf8ff;
+        border-left-color: #3182ce;
+        color: #2c5282;
+      }
+      .spinner-sm {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.5s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 768px) {
+        .taskbar {
+          padding: 0.6rem 1rem;
+          flex-direction: column;
+          gap: 1rem;
+        }
+        .taskbar-menu {
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.5rem;
+        }
+        .taskbar-item {
+          padding: 6px 10px;
+          font-size: 0.8rem;
+        }
+        .taskbar-user-section {
+          order: -1;
+        }
+        .manager-content {
+          padding: 1rem;
+        }
+        .dashboard-header {
+          padding: 0.8rem;
+        }
+        .header-title {
+          font-size: 1.2rem;
+        }
+        .top-students-grid {
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 1rem;
+        }
+        .student-card {
+          padding: 1rem;
+        }
+        .student-avatar {
+          width: 50px;
+          height: 50px;
+          font-size: 1.2rem;
+        }
+        .student-name {
+          font-size: 1rem;
+        }
+        .student-grade {
+          font-size: 0.9rem;
+        }
+        .grade-value {
+          font-size: 1.3rem;
+        }
+        .student-stats {
+          font-size: 0.75rem;
+        }
+      }
+      @media (max-width: 480px) {
+        .taskbar-menu span {
+          font-size: 0.9rem;
+        }
+        .taskbar-item {
+          padding: 4px 8px;
+          font-size: 0.75rem;
+        }
+        .manager-wrapper {
+          max-width: 100%;
+        }
+        .glass-card {
+          border-radius: 20px;
+        }
+        .top-students-grid {
+          grid-template-columns: 1fr;
+        }
+        .student-card {
+          padding: 0.8rem;
+        }
+        .student-rank {
+          width: 35px;
+          height: 35px;
+          font-size: 1rem;
+        }
+        .student-avatar {
+          width: 45px;
+          height: 45px;
+          font-size: 1rem;
+        }
+        .student-name {
+          font-size: 0.9rem;
+        }
+        .grade-value {
+          font-size: 1.1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header
+      class="navbar flex h-16 items-center justify-between bg-[#1e2530] px-6 shadow-lg shadow-black/10"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-slate-100"
+        >
+          <i class="fas fa-school w-5 h-5"></i>
+        </span>
+        <span class="text-base font-semibold text-white">Top học sinh</span>
+      </div>
+      <nav class="flex items-center justify-center gap-2" aria-label="Thanh điều hướng chính">
+        <a
+          href="dashboard.html"
+          class="taskbar-item inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700/50 transition-colors duration-200"
+          id="navDashboard"
+        >
+          <i class="fas fa-tachometer-alt w-5 h-5"></i>
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="students.html"
+          class="taskbar-item inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700/50 transition-colors duration-200"
+          id="navStudents"
+        >
+          <i class="fas fa-users w-5 h-5"></i>
+          <span>Quản lý HS</span>
+        </a>
+        <a
+          href="grades.html"
+          class="taskbar-item inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700/50 transition-colors duration-200"
+          id="navGrades"
+        >
+          <i class="fas fa-chart-line w-5 h-5"></i>
+          <span>Quản lý điểm</span>
+        </a>
+        <a
+          href="statistics.html"
+          class="taskbar-item inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700/50 transition-colors duration-200"
+          id="navStatistics"
+        >
+          <i class="fas fa-chart-bar w-5 h-5"></i>
+          <span>Thống kê</span>
+        </a>
+        <a
+          href="top-students.html"
+          class="taskbar-item inline-flex items-center gap-2 rounded-full bg-[#5c6bc0] px-4 py-2 text-sm font-medium text-white transition-colors duration-200"
+          id="navTop"
+          aria-current="page"
+        >
+          <i class="fas fa-trophy w-5 h-5"></i>
+          <span>Top HS</span>
+        </a>
+        <a
+          href="profile.html"
+          class="taskbar-item inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700/50 transition-colors duration-200"
+          id="navProfile"
+        >
+          <i class="fas fa-user-circle w-5 h-5"></i>
+          <span>Hồ sơ</span>
+        </a>
+      </nav>
+      <div class="flex items-center gap-4">
+        <div class="flex flex-col text-right text-sm leading-tight text-slate-200">
+          <span id="taskbarUserName" class="font-semibold text-white">Tùng Đinh</span>
+          <span id="taskbarUserEmail" class="text-slate-400">dinhthaotien12345@gmail.com</span>
+        </div>
+        <button
+          class="taskbar-logout inline-flex items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+          id="taskbarLogoutBtn"
+          type="button"
+        >
+          <i class="fas fa-sign-out-alt w-5 h-5"></i>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </header>
+    <main class="main-content" id="mainContent" role="main">
+      <div class="manager-wrapper">
+        <div class="glass-card">
+          <div class="dashboard-header">
+            <div class="header-title">
+              <i class="fas fa-trophy"></i>
+              <span>Top Học Sinh Xuất Sắc</span>
+            </div>
+          </div>
+          <div class="manager-content">
+            <div
+              id="globalMsg"
+              class="global-message"
+              role="status"
+              aria-live="polite"
+              style="display: none"
+            ></div>
+            <div id="topStudentsContent">
+              <div class="empty-state">
+                <i class="fas fa-spinner fa-pulse"></i>
+                <p>Đang tải danh sách top học sinh...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module">
+      import { auth, db, formatFirebaseError } from "./scripts/firebase-config.js";
+      import {
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import {
+        collection,
+        getDocs,
+        doc,
+        getDoc,
+        query,
+        orderBy,
+        where,
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      const taskbarLogoutBtn = document.getElementById("taskbarLogoutBtn");
+      const taskbarUserName = document.getElementById("taskbarUserName");
+      const taskbarUserEmail = document.getElementById("taskbarUserEmail");
+      const globalMsgDiv = document.getElementById("globalMsg");
+      const topStudentsContent = document.getElementById("topStudentsContent");
+
+      let currentUserId = null;
+
+      function showMessage(message, type = "info") {
+        globalMsgDiv.style.display = "flex";
+        globalMsgDiv.className = `global-message ${type}`;
+        let icon =
+          type === "success"
+            ? "fa-check-circle"
+            : type === "error"
+              ? "fa-exclamation-circle"
+              : "fa-info-circle";
+        globalMsgDiv.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
+        setTimeout(() => {
+          if (globalMsgDiv.style.display === "flex") {
+            globalMsgDiv.style.opacity = "0";
+            setTimeout(() => {
+              globalMsgDiv.style.display = "none";
+              globalMsgDiv.style.opacity = "";
+            }, 300);
+          }
+        }, 4000);
+      }
+
+      async function loadTopStudents() {
+        if (!currentUserId) return;
+        topStudentsContent.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-spinner fa-pulse"></i>
+            <p>Đang tải danh sách top học sinh...</p>
+          </div>
+        `;
+
+        try {
+          const studentsRef = collection(db, "students");
+          const q = query(studentsRef, where("userId", "==", currentUserId));
+          const querySnapshot = await getDocs(q);
+
+          let students = [];
+          let studentsWithGrades = 0;
+          let totalStudents = querySnapshot.docs.length;
+
+          const studentPromises = querySnapshot.docs.map(async (docSnap) => {
+            const student = { id: docSnap.id, ...docSnap.data() };
+            const gradesRef = doc(db, "students", student.id, "grades", "current");
+            const gradesSnap = await getDoc(gradesRef);
+            if (!gradesSnap.exists()) return null;
+            const gradesData = gradesSnap.data();
+            const subjects = ["Toan", "Ly", "Hoa", "Sinh", "Van", "Anh", "Su", "Dia"];
+            const scores = subjects
+              .map((sub) => parseFloat(gradesData[sub]))
+              .filter((score) => !isNaN(score));
+            if (scores.length === 0) return null;
+            student.grade = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+            student.gradesData = gradesData;
+            return student;
+          });
+
+          const studentResults = await Promise.all(studentPromises);
+          studentResults.forEach((student) => {
+            if (!student) return;
+            students.push(student);
+            studentsWithGrades++;
+          });
+
+          // Sort by createdAt desc
+          students.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+          if (students.length === 0) {
+            let message = "Chưa có học sinh nào có điểm để xếp hạng";
+            if (totalStudents > 0) {
+              message += `<br><small>Có ${totalStudents} học sinh, nhưng chưa có ai có điểm.</small>`;
+            }
+            topStudentsContent.innerHTML = `
+              <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>${message}</p>
+                <p class="empty-subtitle">Hãy nhập điểm cho học sinh để xem bảng xếp hạng!</p>
+                <a href="grades.html" class="btn-primary" style="margin-top: 1rem; display: inline-block; text-decoration: none;">
+                  <i class="fas fa-edit"></i> Nhập điểm ngay
+                </a>
+              </div>
+            `;
+            return;
+          }
+
+          // Sort by grade descending
+          students.sort((a, b) => parseFloat(b.grade) - parseFloat(a.grade));
+
+          // Take top 10
+          const topStudents = students.slice(0, 10);
+
+          let html = '<div class="top-students-grid">';
+          topStudents.forEach((student, idx) => {
+            const rank = idx + 1;
+            const rankClass =
+              rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "other";
+            const rankDisplay = rank <= 3 ? rank : rank;
+            const avatarLetter = student.name.charAt(0).toUpperCase();
+
+            // Count subjects with grades
+            const subjectsCount = Object.values(student.gradesData).filter(
+              (g) => g != null && g !== undefined && String(g).trim() !== "",
+            ).length;
+
+            html += `
+              <div class="student-card ${rankClass}">
+                <div class="student-rank ${rankClass}">${rankDisplay}</div>
+                <div class="student-avatar">${avatarLetter}</div>
+                <div class="student-name">${student.name}</div>
+                <div class="student-class">${student.className}</div>
+                <div class="student-grade">
+                  <span class="grade-label">Điểm TB:</span>
+                  <span class="grade-value">${student.grade}</span>
+                </div>
+                <div class="student-stats">
+                  <div class="stat-item">
+                    <span class="stat-label">Môn học:</span>
+                    <span class="stat-value">${subjectsCount}/8</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-label">Xếp hạng:</span>
+                    <span class="stat-value">#${rank}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+          html += "</div>";
+          topStudentsContent.innerHTML = html;
+        } catch (error) {
+          topStudentsContent.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-exclamation-triangle"></i>
+              <p>Lỗi tải dữ liệu: ${formatFirebaseError(error)}</p>
+            </div>
+          `;
+          showMessage("Lỗi tải top học sinh: " + formatFirebaseError(error), "error");
+        }
+      }
+
+      // Auth state
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          currentUserId = user.uid;
+          taskbarUserName.textContent = user.displayName || "Người dùng";
+          taskbarUserEmail.textContent = user.email;
+          loadTopStudents();
+        } else {
+          window.location.href = "index.html";
+        }
+      });
+
+      taskbarLogoutBtn.addEventListener("click", async () => {
+        if (!confirm("Bạn có chắc muốn đăng xuất?")) return;
+        try {
+          await signOut(auth);
+          showMessage("Đã đăng xuất thành công!", "success");
+        } catch (error) {
+          showMessage("Lỗi đăng xuất: " + formatFirebaseError(error), "error");
+        }
+      });
+    </script>
+    <script type="module">
+      import "./scripts/components/navbar.js";
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </body>
+</html>
